@@ -80,7 +80,7 @@ BUILD_DEBUG_NOOPT=0
 BUILD_SHARED_LIBS=0
 UDF_DEVEL=0
 # Export MAKE_CMD so it is visible in scripts that invoke make, e.g. copy-udfs-udas.sh
-export MAKE_CMD=make
+export MAKE_CMD=default
 
 # Defaults that can be picked up from the environment, but are overridable through the
 # commandline.
@@ -203,6 +203,9 @@ do
     -ninja)
       MAKE_CMD=ninja
       ;;
+    -make)
+      MAKE_CMD=make
+      ;;
     -cmake_only)
       GEN_CMAKE_ONLY=1
       ;;
@@ -308,6 +311,18 @@ Examples of common tasks:
     esac
   shift;
 done
+
+if [[ "${MAKE_CMD}" = "default" ]]; then
+  # If cmake_only is set, default to make. Otherwise default to ninja if available
+  # as it has better concurrency support for linking.
+  if [[ "${GEN_CMAKE_ONLY}" -eq 1 ]]; then
+    export MAKE_CMD=make
+  elif command -v ninja &> /dev/null; then
+    export MAKE_CMD=ninja
+  else
+    export MAKE_CMD=make
+  fi
+fi
 
 declare -a CMAKE_BUILD_TYPE_LIST
 # Adjust CMAKE_BUILD_TYPE for code coverage, if necessary.
