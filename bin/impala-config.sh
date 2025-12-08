@@ -81,13 +81,13 @@ export USE_AVRO_CPP=${USE_AVRO_CPP:=false}
 # moving to a different build of the toolchain, e.g. when a version is bumped or a
 # compile option is changed. The build id can be found in the output of the toolchain
 # build jobs, it is constructed from the build number and toolchain git hash prefix.
-export IMPALA_TOOLCHAIN_BUILD_ID_AARCH64=150-a791b4c60d
-export IMPALA_TOOLCHAIN_BUILD_ID_X86_64=602-a791b4c60d
+export IMPALA_TOOLCHAIN_BUILD_ID_AARCH64=156-8da6c785b5
+export IMPALA_TOOLCHAIN_BUILD_ID_X86_64=609-8da6c785b5
 export IMPALA_TOOLCHAIN_REPO=\
 ${IMPALA_TOOLCHAIN_REPO:-https://github.com/cloudera/native-toolchain.git}
 export IMPALA_TOOLCHAIN_BRANCH=${IMPALA_TOOLCHAIN_BRANCH:-master}
 export IMPALA_TOOLCHAIN_COMMIT_HASH=\
-${IMPALA_TOOLCHAIN_COMMIT_HASH-a791b4c60d513655b8f8c46fce8deb740146fb75}
+${IMPALA_TOOLCHAIN_COMMIT_HASH-8da6c785b53869092a1a611cad6b089fc7744a16}
 # Compare the build ref in build IDs by removing everything up-to-and-including the
 # first hyphen.
 if [ "${IMPALA_TOOLCHAIN_BUILD_ID_AARCH64#*-}" \
@@ -207,7 +207,7 @@ export IMPALA_TPC_H_VERSION=2.17.0
 unset IMPALA_TPC_H_URL
 export IMPALA_ZLIB_VERSION=1.3.1
 unset IMPALA_ZLIB_URL
-export IMPALA_ARROW_VERSION=13.0.0
+export IMPALA_ARROW_VERSION=15.0.0
 unset IMPALA_ARROW_URL
 export IMPALA_CLOUDFLAREZLIB_VERSION=7aa510344e
 unset IMPALA_CLOUDFLAREZLIB_URL
