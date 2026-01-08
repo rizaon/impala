@@ -32,9 +32,8 @@ import multiprocessing
 import os
 import pytest
 import sys
-from _pytest.main import EXIT_NOTESTSCOLLECTED
-# change to "from _pytest.config.argparsing import Parser" in pytest >= 6.2.0
-from _pytest.config import Parser
+from _pytest.config import ExitCode
+from _pytest.config.argparsing import Parser
 
 # We whitelist valid test directories. If a new test directory is added, update this.
 VALID_TEST_DIRS = ['failure', 'query_test', 'stress', 'unittests', 'aux_query_tests',
@@ -57,7 +56,7 @@ RESULT_DIR = os.path.join(os.environ['IMPALA_EE_TEST_LOGS_DIR'], 'results')
 # Arguments that control output logging. If additional default arguments are needed they
 # should go in the pytest.ini file.
 LOGGING_ARGS = {'--junitxml': 'TEST-impala-{0}.xml',
-                '--resultlog': 'TEST-impala-{0}.log'}
+                '--report-log': 'TEST-impala-{0}.log'}
 
 # Default the number of concurrent tests defaults to the cpu cores in the system.
 # This can be overridden by setting the NUM_CONCURRENT_TESTS environment variable.
@@ -113,7 +112,8 @@ class TestExecutor(object):
     testcounterplugin = TestCounterPlugin()
 
     try:
-      pytest_exit_code = pytest.main(args, plugins=[testcounterplugin])
+      string_args = [str(a) for a in args]
+      pytest_exit_code = pytest.main(string_args, plugins=[testcounterplugin])
     except:
       sys.stderr.write("Unexpected exception with pytest {0}".format(args))
       raise
@@ -124,12 +124,19 @@ class TestExecutor(object):
 
     self.total_executed += len(testcounterplugin.tests_executed)
 
-    if 0 < pytest_exit_code < EXIT_NOTESTSCOLLECTED and self._exit_on_error:
+    if 0 < pytest_exit_code < ExitCode.NO_TESTS_COLLECTED and self._exit_on_error:
       sys.exit(pytest_exit_code)
-    self.tests_failed = 0 < pytest_exit_code < EXIT_NOTESTSCOLLECTED or self.tests_failed
+    self.tests_failed = (0 < pytest_exit_code < ExitCode.NO_TESTS_COLLECTED
+                         or self.tests_failed)
 
 
 def get_explicit_tests(args):
+  """ Returns a list of explicitly specified tests from the given args.
+
+  Note that access to _pytest.config.argparsing.Parser() constructor is deprecated
+  in pytest 7.0.
+  https://docs.pytest.org/en/stable/deprecations.html#directly-constructing-internal-classes
+  """
   pytest_arg_parser = Parser()
   parsed_args = pytest_arg_parser.parse_known_args(args)
   return parsed_args.file_or_dir
