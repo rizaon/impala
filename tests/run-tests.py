@@ -91,13 +91,13 @@ class TestCounterPlugin(object):
       self.tests_collected.update(set(ids))
 
   # link to pytest_collection_modifyitems
-  # https://docs.pytest.org/en/2.9.2/writing_plugins.html#_pytest.hookspec.pytest_collection_modifyitems
+  # https://docs.pytest.org/en/6.2.x/writing_plugins.html#hook-function-validation-and-execution
   def pytest_collection_modifyitems(self, items):
       for item in items:
           self.tests_collected.add(item.nodeid)
 
   # link to pytest_runtest_logreport
-  # https://docs.pytest.org/en/2.9.2/_modules/_pytest/hookspec.html#pytest_runtest_logreport
+  # https://docs.pytest.org/en/6.2.x/_modules/_pytest/hookspec.html#pytest_runtest_logreport
   def pytest_runtest_logreport(self, report):
     if report.passed:
        self.tests_executed.add(report.nodeid)
@@ -322,7 +322,12 @@ if __name__ == "__main__":
       # in a filename.
       shard_identifier = "_shard_{0}".format(shard_arg.replace("/", "_"))
 
-    # First run query tests that need to be executed serially
+    # Run all parallelizable tests
+    if not skip_parallel:
+      base_args = ['-m', 'not execute_serially and not stress', '-n', NUM_CONCURRENT_TESTS]
+      run(base_args + build_test_args("parallel{0}".format(shard_identifier)))
+
+    # Run query tests that need to be executed serially
     if not skip_serial:
       base_args = ['-m', 'execute_serially']
       run(base_args + build_test_args("serial{0}".format(shard_identifier)))
@@ -333,11 +338,6 @@ if __name__ == "__main__":
       base_args = ['-m', 'stress', '-n', NUM_STRESS_CLIENTS]
       run(base_args + build_test_args("stress{0}".format(shard_identifier)))
       print_metrics('connections')
-
-    # Run the remaining query tests in parallel
-    if not skip_parallel:
-      base_args = ['-m', 'not execute_serially and not stress', '-n', NUM_CONCURRENT_TESTS]
-      run(base_args + build_test_args("parallel{0}".format(shard_identifier)))
 
     # The total number of tests executed at this point is expected to be >0
     # If it is < 0 then the script needs to exit with a non-zero

@@ -41,7 +41,6 @@ pytest == 6.2.5
   py == 1.8.2
   pytest-forked == 1.6.0
   pytest-reportlog == 0.4.0
-  pytest-runner == 4.5.1
   pytest-timeout == 2.2.0
   pytest-xdist == 2.4.0
 
